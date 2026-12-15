@@ -3,19 +3,20 @@
 import sys,re,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 HERE=os.path.dirname(os.path.abspath(__file__))
-src,dst=sys.argv[1],sys.argv[2]; bench='--bench' in sys.argv
+src,dst=sys.argv[1],sys.argv[2]; stage='--stage' in sys.argv; bench='--bench' in sys.argv or stage
+VEN=os.environ.get('VENDOR','vendor/')
 s=open(src,encoding='utf-8').read()
 for n in BUILDERS:
     code=open(os.environ.get('PIECES_DIR',HERE+'/pieces')+f'/{n}.js',encoding='utf-8').read().strip()
     assert re.search(r'^function '+n+r'\(',code,flags=re.M),f'pieces/{n}.js must define function {n}(...)'
     a,b=kit_span(s); kit=s[a:b]; i,j=find_fn(kit,n); s=s[:a]+kit[:i]+code+kit[j:]+s[b:]
 if bench:
-    s=re.sub(r'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','vendor/three.min.js',s)
-    s=re.sub(r'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/(shaders|postprocessing)/','vendor/',s)
+    s=re.sub(r'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',VEN+'three.min.js',s)
+    s=re.sub(r'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/(shaders|postprocessing)/',VEN,s)
     s=s.replace('return {template,UBER,EYE,GLOW,TXON};','return {template,UBER,EYE,GLOW,TXON,cache};')
     k="\napplyGfx();\nloop();\nnewGame();\n"; assert k in s
     hook=r'''
-window.DBG={cam,S,G,renderer,scene,camera,pObjs,T,KIT,playMove:typeof playMove!=="undefined"?playMove:null};
+window.DBG={cam,S,G,renderer,scene,camera,pObjs,T,KIT,playMove,loop,render,refreshLegal,newGame,fxSummon,mateScene,ATTACK,poseTo,chars,tweens,W3,cOf,get po(){return pObjs}};
 if(location.hash.startsWith('#bench')){
   const bs=new T.Scene();bs.background=new T.Color(0x8d8d93);
   {const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,24,12),new T.MeshBasicMaterial({color:0x55555a,side:T.BackSide})));
@@ -45,4 +46,12 @@ newGame();
 }
 '''
     s=s.replace(k,hook)
+if stage:
+    # stage mode: the test drives the clock; frames are only drawn when asked for
+    a="function loop(){\n  requestAnimationFrame(loop);\n  const dt=Math.min(.05,clock.getDelta());"; assert a in s
+    s=s.replace(a,"function loop(fix){\n  if(!window.STAGE)requestAnimationFrame(loop);\n  const dt=window.STAGE?(fix||0):Math.min(.05,clock.getDelta());")
+    a="  if(composer){\n    gradeP.uniforms.uTime.value=time;"; assert a in s
+    s=s.replace(a,"  if(window.STAGE&&!window.STAGE.draw)return;\n"+a)
+    s=s.replace("window.DBG={","window.STAGE=location.hash.includes('stage')?{draw:false}:null;\nwindow.DBG={")
+    s=s.replace("\napplyGfx();\nloop();\nnewGame();\n}","\napplyGfx();\nloop();\nnewGame();\n}\nDBG.run=async(sec,dt=1/30)=>{for(let t=0;t<sec;t+=dt){loop(dt);await new Promise(r=>setTimeout(r,0));}};\nDBG.shot=(q=.88)=>{STAGE.draw=true;loop(0);STAGE.draw=false;return renderer.domElement.toDataURL('image/jpeg',q);};")
 open(dst,'w',encoding='utf-8').write(s); print('spliced ->',dst,len(s))
