@@ -37,6 +37,20 @@ what was changed, what was tested, what is known to be wrong, and what could com
 6. **Glow slider and knight fix (`6_glow.py`).** A Glow slider in Options (0 to 150 percent). Fixed the knights'
    horse cloth, which was glowing a flat bright colour because of a lighting bug on inward-facing surfaces.
 
+7. **Polish (`7_polish.py`), second pass, 15 December 2026.**
+   - Glow: only things truly brighter than white glow now (eyes, gems, spell effects), very hot spots are capped,
+     and the extra swell of glow when a blow lands was cut by two thirds. Before, the Arcane Queen's arrival was a
+     white screen for about 2 seconds; now she is visible as she lands (`img/pass2-summon.jpg`).
+   - Marble: the vein pattern is about twice as large on the pieces and its contrast is 4 times stronger on white,
+     2.6 times on black (`img/pass2-marble.jpg`). Light board squares are a little deeper so white pieces stand out.
+   - Speckled capes and gowns (shadow speckle plus too-fine surface grain seen from far away) are fixed.
+   - Debris is now small chips of stone instead of boxes (`img/pass2-king-attack.jpg`).
+   - The coloured marker gems over the arcane pieces are about 30 percent smaller and fade out during close-ups.
+   - The checkmate shot keeps both the fallen king and the winner in frame on a tall screen (`img/pass2-checkmate.jpg`).
+8. **Movement (`8_motion.py`).** Pieces rock back a touch, lean into a move and settle with a small overshoot when
+   they stop. Shoulders and head counter-turn while walking, the king's cape trails and swings through, and standing
+   pieces slowly shift their weight; horses paw the ground now and then.
+
 ## The nine pieces (`src/pieces/`)
 
 Rebuilt one at a time by sub-agents (Fable 5.2, medium effort), each working from the turnaround sheet for its
@@ -65,18 +79,25 @@ not that it beats Opus.
 - The glow slider was set to 30 percent, saved, and confirmed.
 - `sh src/build.sh` reproduces the live `index.html` exactly.
 
+Second pass (15 December 2026), all on the new build, 0 errors in every run:
+- Every piece type made a capture with close-ups on, filmed frame by frame (9 of 9).
+- Fireball, Frost and Blink were each cast once (3 of 3).
+- The Arcane Queen was earned, placed on a chosen square and summoned.
+- A check and a checkmate were played; the game ended with "Checkmate, White wins".
+- The one-file version was opened with the network switched off: it loads and plays; only the web fonts are missing.
+- The rules engine text is identical to the first push, so the earlier 150-games-per-level results still stand.
+
 All testing was on a simulated phone with a software renderer, which is far slower than a real phone.
 **Speed, load time and feel on a real phone have not been measured.**
 
 ## Known issues
 
-- Not checked in the game with the rebuilt pieces: the Arcane Queen summon, each spell, checkmate.
-- Several pieces now hold their weapon up in front as in the art. The old attack moves still run, but a spear or
-  sword may swing from an odd spot.
+- Castling, promotion, en passant and a drawn game were not filmed in the second pass.
+- The new movement was checked in still frames, not as live video on a phone.
 - Most pieces hold their weapon in the opposite hand from the concept art.
-- The Arcane Bishop and Arcane Queen each have a small extra floating gem.
-- On the white side the gold veins in the marble are very faint at board distance; the glow washes white out.
-  The Glow slider helps.
+- The floating marker gem over each arcane piece is kept on purpose (it is how you find them from the far view) but is smaller and hides in close-ups.
+- White marble veins now show in close views but are still subtle from the far view; the swatch's veins are thin.
+  A swatch with bolder gold veins would carry further.
 - The violet trim on the black side is brighter than the plum swatch in the atlas.
 - The two chiselled-stone swatches are loaded but barely used: the rooks are painted as body stone.
 - `src/pieces/royal.js` still contains the dormant code for the measured queen experiment. It only switches on if
@@ -116,10 +137,9 @@ So backs matter most (cloaks, hair, the back of gowns and crowns), then fronts f
 ## Ideas for next passes
 
 - Backs first on each piece.
-- Remove the extra floating gems; put weapons in the hands the art shows.
-- Movement with weight: a sway of gown and cloak, a lean into each step, a settle on stopping.
+- Put weapons in the hands the art shows.
+- More joints for motion: only the king has a cape joint; gowns, hair and the other cloaks are rigid.
 - Attacks with a wind-up and follow-through; the target flinches before it falls.
 - Idle life: slow breathing, a head turn toward the selected piece, a king that shifts when in check.
-- Stronger gold veins on white, and less glow on white by default.
 - A high-detail sculpt baked onto a lighter model is possible, but the phone already draws the detail directly,
   so it would mostly save triangles. Worth doing if the game runs slow on a real phone.

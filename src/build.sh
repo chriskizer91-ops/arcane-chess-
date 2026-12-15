@@ -10,6 +10,9 @@ python3 steps/3_extras.py "$T/2.html" "$T/3.html"            # close-up camera f
 python3 steps/4_look.py "$T/3.html" "$T/4.html"              # cleaner ivory and gold, less violet light on pieces
 python3 steps/5_texpack.py "$T/4.html" "$T/5.html" ../tex    # marble texture pack cut from art/material-atlas
 python3 steps/6_glow.py "$T/5.html" "$T/6.html"              # glow slider, horse-cloth brightness fix
-PIECES_DIR=pieces python3 tools/splice.py "$T/6.html" ../index.html   # put the nine piece builders in
+python3 steps/7_polish.py "$T/6.html" "$T/7.html"
+python3 steps/8_motion.py "$T/7.html" "$T/8.html"
+PIECES_DIR=pieces python3 tools/splice.py "$T/8.html" ../index.html
+python3 tools/single.py ../index.html ../tex "../Arcane-Chess-3D.html"   # put the nine piece builders in
 rm -rf "$T"
-echo "built ../index.html"
+echo "built ../index.html and ../Arcane-Chess-3D.html (one file, works offline)"
