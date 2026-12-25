@@ -8,6 +8,12 @@ Everything in it is built in code: there are no 3D model files.
 Open `index.html` in a browser. It needs the `tex/` folder beside it and an internet connection the first
 time (it loads the three.js 3D library from a public CDN).
 
+### The Eighth Bell
+
+`eighth-bell/index.html` is a separate, single-file edition with a campaign, a fourth rule set (Legacy), lessons,
+hints and move review. Open it on its own; it needs no other files and no internet connection. It is not made by
+`src/build.sh`.
+
 ## The three rule sets
 
 | Level | What it adds |
